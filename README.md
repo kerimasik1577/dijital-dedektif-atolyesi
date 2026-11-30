@@ -2,6 +2,8 @@
 
 **7. sınıf · 2 × 40 dakika · İnternette bilgiyi doğrulama**
 
+[Canlı öğrenci atölyesi](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/) · [ADDIE öğretmen rehberi](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/ogretmen.html) · [Yazdırılabilir öğrenci föyü](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/foy.html)
+
 Öğrenciler doğrulanabilir iddiayı görüşten ayırır, duyurunun aslını ve tarihini kontrol eder, kopya paylaşımlar ile bağımsız kanıt arasındaki farkı bulur. Üç kurgusal vaka üzerinden karar verir ve yeni bir vakada kararını gerekçelendirir.
 
 | Materyal | İçerik |
