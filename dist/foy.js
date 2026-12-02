@@ -1,29 +1,36 @@
 'use strict';
-const root=document.querySelector('#pages');
-function add(parent,tag,text){
- const item=document.createElement(tag);item.textContent=text;parent.append(item);return item;
+const sheets=document.getElementById('sheets');
+function add(parent,tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;parent.append(n);return n;}
+function section(heading,hint){const s=add(sheets,'article');add(s,'h2',heading);if(hint)add(s,'p',hint);return s;}
+function line(s,label){add(s,'p',label);add(s,'div','','blank');}
+function quiz(title,key){const s=section(title);for(const [question,options] of GAME[key]){const card=add(s,'div','','print-card');add(card,'strong',question);add(card,'p',options.map((o,i)=>'□ '+String.fromCharCode(65+i)+' · '+o).join('  /  '));}}
+quiz('Isınma','before');
+const cards = section('Bilgi kartları', 'Örnekleri oku ve doğru yanıtı işaretle.');
+for (const {title, summary, example, question, options} of GAME.cards) {
+  const card = add(cards, 'div', '', 'print-card');
+  add(card, 'h3', title);
+  add(card, 'p', summary);
+  add(card, 'p', example);
+  add(card, 'strong', question);
+  for (const option of options) add(card, 'p', '□ ' + option);
 }
-function block(title){
- const card=add(root,'article','');add(card,'h2',title);return card;
-}
-function quiz(title,items){
- const card=block(title);
- for(const [q,opts] of items){
-  add(card,'p',q);
-  const list=add(card,'ul','');
-  for(const [i,option] of opts.entries())add(list,'li',String.fromCharCode(65+i)+') '+option);
- }
-}
-function example(c,transfer=false){
- const card=block(c.title??'Yeni vaka: Kitap takası');add(card,'p','İddia: '+c.claim);
- for(const [id,title,date,text] of c.sources)add(card,'p',id+' · '+title+' / '+date+': '+text);
- for(const prompt of ['İki kaynak kodu ve ne gösterdikleri','Karar: destekleniyor / çürütülüyor / kanıt yetersiz','Kanıta ve tarihe dayalı gerekçe',...(transfer?['Paylaşma, bekleme veya düzeltme kararı ve nedeni']:[])]){add(card,'p',prompt);const line=add(card,'div','');line.className='worksheet-line';}
-}
-quiz('1. Ön kontrol',MODULE.pre);
-quiz('2. İddia mı, görüş mü?',MODULE.sorts);
-const c=block('3. Birlikte inceleyelim');
-add(c,'p','“Okul bahçesindeki fidanlar yarın dikilecek.” İddiayı ayır. Kimden tarihli duyuru istersin? Malzeme teslim çizelgesi neyi kanıtlar, neyi kanıtlamaz?');
-for(const item of MODULE.practice)example(item);
-example(MODULE.transfer,true);
-quiz('8. Son kontrol',MODULE.post);
-document.querySelector('#print').addEventListener('click',()=>window.print());
+const time=section('Tarih sırası','Dört kaydı sırala. Bu yıl için hangi belgeyi kullanırsın?');
+for(const [,name,date,desc] of GAME.dates)add(time,'p','□ '+name+' / '+date+' · '+desc,'print-card');
+line(time,'En eskiden en yeniye:');
+const copies=section('Mesajın izi','Her kart için bilgiyi nereden aldıklarını yaz. Kim kendi gördüğünü anlatıyor?');
+for(const [,name,desc] of GAME.roots)line(copies,name+' · '+desc);
+const crop=section('Eksik afiş','Önce A’yı, sonra B’yi oku.');
+add(crop,'p','A · Sohbette görülen parça: “İPTAL”.');
+add(crop,'p','B · Okul duyurusu, 18 Mayıs 2027. “Uçan robot gösterisi iptal. Okul şenliği devam ediyor. Robot atölyesi ve sergi okul salonunda.”');
+line(crop,'Ne iptal edildi? İki görünüm arasında hangi bilgi kaybolmuş?');
+const news=section('Paylaşım deneyi','En az iki karar için sonucu önce tahmin et, sonra öğretmeninle kontrol et.');
+for(const [,title,body] of GAME.actions)line(news,title+' · '+body);
+line(news,'Yayın kararım ve nedeni:');
+const transfer=section('Robot atölyesi',GAME.transfer.claim);
+for(const [id,title,body] of GAME.transfer.sources)add(transfer,'p',id+' · '+title+' · '+body,'print-card');
+line(transfer,'İki ayrı ipucunun harfini yaz.');
+add(transfer, 'p', 'Mesaj doğru mu? □ Doğru  □ Yanlış  □ Henüz bilmiyorum');
+line(transfer,'Arkadaşına doğru saati ve yeri yaz.');
+line(transfer,'Neden bu iki ipucunu seçtin? İpuçlarının ne kadar yeni olduğunu ve birbirinin kopyası olup olmadığını düşün.');
+quiz('Son üç soru','after');
+document.getElementById('print').addEventListener('click',()=>window.print());

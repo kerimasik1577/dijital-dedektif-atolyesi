@@ -1,88 +1,143 @@
 'use strict';
-const moduleData=MODULE, finished=new Set(), scores={}, inputs={};
-let current=0;
-const stage=document.querySelector('#stage'), nav=document.querySelector('#steps'), progress=document.querySelector('#progress');
-const button=(text,action,primary=false)=>{const el=document.createElement('button');el.type='button';el.textContent=text;if(primary)el.className='primary';el.addEventListener('click',action);return el;};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function sources(rows){return rows.map(([id,title,date,text])=>'<details><summary class="source">'+esc(id)+' · '+esc(title)+' <em>('+esc(date)+')</em></summary><p>'+esc(text)+'</p></details>').join('');}
-function updateNav(){
-  Array.from(nav.children).forEach((el,i)=>{if(i===current)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current'); el.setAttribute('aria-label',(i+1)+'. '+moduleData.steps[i]+(finished.has(i)?', tamamlandı':''));});
-  progress.textContent=finished.size+' / 8 adım tamamlandı';
+const $=(id)=>document.getElementById(id);
+const stage=$('stage');
+const nav=$('missions');
+const state={mission:0,done:new Set(),answers:{before:[],after:[]},results:{},line:[],links:{},crop:false,seenFull:false,actions:[],action:null,report:null,transfer:{}};
+const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+const pick=(list,id)=>list.find(item=>item[0]===id);
+const btn=(label,cls='primary',data='')=>'<button type="button" class="'+cls+'" '+data+'>'+label+'</button>';
+const panel=(s)=>'<div class="feedback" id="message" role="status" tabindex="-1">'+(s??'')+'</div>';
+function say(message){const node=$('message');node.innerHTML=message;node.focus();}
+function complete(index){state.done.add(index);board();}
+function board(){
+  $('count').textContent=state.done.size+' / '+GAME.missions.length;
+  $('meter').value=state.done.size;
+  nav.innerHTML=GAME.missions.map(([icon,title,sub],i)=>'<button type="button" class="task'+(state.mission===i?' current':'')+'" data-go="'+i+'" '+(state.mission===i?'aria-current="step"':'')+'><span class="task-icon" aria-hidden="true">'+(state.done.has(i)?'✓':icon)+'</span><span><strong>'+title+'</strong><small>'+sub+'</small></span>'+(state.done.has(i)?'<span class="sr">Tamamlandı</span>':'')+'</button>').join('');
 }
-function setResult(html){const target=stage.querySelector('#result'); target.innerHTML=html; return target;}
-function complete(){finished.add(current);updateNav();}
-function questions(key,items){
-  return '<form id="quiz">'+items.map(([q,opts],i)=>'<fieldset><legend>'+(i+1)+'. '+esc(q)+'</legend>'+opts.map((o,n)=>'<label class="option"><input type="radio" name="q'+i+'" value="'+n+'" required'+(inputs[key]?.[i]===n?' checked':'')+'> '+esc(o)+'</label>').join('')+'</fieldset>').join('')+'<button class="primary" type="submit">Yanıtları bitir</button></form>';
+const titles = ['Önce bir düşün', 'En eski duyuru hangisi?', 'Mesaj nereden geldi?', 'Ne iptal oldu?', 'Paylaşırsan ne olur?', 'Robot atölyesi nerede?', 'Neler öğrendin?'];
+const intros = [
+  'Üç kısa soruyu cevapla. Yanıtlarını kontrol et ve açıklamaları oku.',
+  'Dört karta eskiden yeniye doğru dokun. Önce yıla, sonra güne ve saate bak.',
+  'Her kartın altından, bilgiyi aldığı yeri seç.',
+  'Fotoğrafta afişin yalnız bir parçası var. Tam afişi aç ve neyin iptal olduğunu bul.',
+  'En az iki seçeneği dene. Sonuçlarını oku ve kararını kaydet.',
+  'Dört ipucunu aç. Haberi kontrol etmene yardım eden iki ayrı ipucu seç.',
+  'Üç yeni örneği çöz. İstersen görev raporunu indir.'
+];
+const choices = ['Doğru', 'Yanlış', 'Henüz bilmiyorum'];
+const solvedCards = new Set();
+const cards = document.getElementById('info-cards');
+
+cards.innerHTML = GAME.cards.map(({title, icon, summary, example, question, options}, index) => `
+  <details class="info-card ${icon}">
+    <summary><span class="card-icon" aria-hidden="true"><i></i></span>
+      <strong>${title}</strong><span class="card-description">${summary}</span>
+      <span class="card-toggle"><span class="when-closed">Kartı aç</span><span class="when-open">Kartı kapat</span></span>
+    </summary>
+    <div class="card-content">
+      <p>${example}</p>
+      <form data-card="${index}">
+        <fieldset><legend>${question}</legend>
+          ${options.map((option, i) => `<label class="choice"><input type="radio" name="answer" value="${i}" required>${option}</label>`).join('')}
+        </fieldset>
+        <button class="secondary">Yanıtı kontrol et</button>
+        <p class="card-answer" role="status"></p>
+      </form>
+    </div>
+  </details>
+`).join('');
+
+cards.addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.target;
+  const index = Number(form.dataset.card);
+  const card = GAME.cards[index];
+  const answer = new FormData(form).get('answer');
+  const feedback = form.querySelector('.card-answer');
+  if (answer !== String(card.correct)) {
+    feedback.textContent = 'Bir daha dene. Yukarıdaki örneği tekrar oku.';
+    return;
+  }
+  solvedCards.add(index);
+  form.closest('details').classList.add('solved');
+  feedback.textContent = 'Doğru! ' + card.feedback;
+  $('card-count').textContent = solvedCards.size + ' / ' + GAME.cards.length + ' kart çözüldü';
+  for (const input of form.querySelectorAll('input')) input.disabled = true;
+  form.querySelector('button').disabled = true;
+  feedback.tabIndex = -1;
+  feedback.focus();
+});
+
+function render(focus=false){
+  board();
+  const i=state.mission;
+  const views=[()=>quiz('before'),timeline,origins,crop,newsroom,transfer,()=>quiz('after')+report()];
+  stage.innerHTML='<div class="stage-head"><p class="kicker">Görev '+(i+1)+' / '+GAME.missions.length+'</p><h2 tabindex="-1">'+titles[i]+'</h2><p>'+intros[i]+'</p></div>'+views[i]()+panel()+ '<div class="controls">'+(i>0?btn('Önceki görev','secondary','data-go="'+(i-1)+'"'):'')+(i<6?btn('Sonraki görev','secondary','data-go="'+(i+1)+'"'):'')+'</div>';
+  if(focus)stage.querySelector('h2').focus();
 }
-function attachQuiz(key,items){
-  const form=stage.querySelector('#quiz');
-  const show=()=>{
-    if(!(key in scores))return;
-    const selected=inputs[key];
-    setResult('<p><strong>'+scores[key]+' / '+items.length+' doğru.</strong></p><ol>'+items.map((q,i)=>'<li>'+(selected[i]===q[2]?'Doğru. ':'Tekrar düşün. ')+esc(q[3])+'</li>').join('')+'</ol>');
-    if(key!=='sorts')Array.from(form.elements).forEach(el=>el.disabled=true);
-  };
-  form.addEventListener('change',()=>{inputs[key]=items.map((_,i)=>Number(new FormData(form).get('q'+i)??-1));});
-  form.addEventListener('submit',event=>{
-    event.preventDefault();
-    const data=new FormData(form);
-    inputs[key]=items.map((_,i)=>Number(data.get('q'+i)??-1));
-    scores[key]=items.filter((q,i)=>q[2]===inputs[key][i]).length; complete(); show();
-  });
-  show();
+function go(i){
+  state.mission=i;render(true);
+  stage.scrollIntoView({block:'start'});
 }
-function caseView(c,k){
- const saved=inputs[k]??{ids:[],verdict:''};
- return '<div class="callout"><strong>İddia</strong><p>'+esc(c.claim)+'</p></div><h3>Kaynak kartları</h3>'+sources(c.sources)+
- '<form id="case"><fieldset><legend>Kararın için hangi kaynaklar gerekli?</legend>'+c.sources.map(([id,title])=>'<label class="option"><input type="checkbox" name="evidence" value="'+id+'"'+(saved.ids.includes(id)?' checked':'')+'> '+esc(id+' · '+title)+'</label>').join('')+'</fieldset><label for="verdict" class="field">Kararın</label><select id="verdict" name="verdict" required><option value="">Bir karar seç</option>'+moduleData.verdicts.map((v,i)=>'<option value="'+i+'"'+(saved.verdict===String(i)?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select><p><button class="primary" type="submit">Kanıtı kontrol et</button></p></form>';
+function quiz(key){
+  const vals=state.answers[key], result=state.results[key];
+  return '<form data-quiz="'+key+'">'+GAME[key].map(([q,opts,correct,why],i)=>'<fieldset><legend>'+q+'</legend>'+opts.map((opt,j)=>'<label class="choice"><input type="radio" name="q'+i+'" value="'+j+'" required '+(vals[i]===j?'checked ':'')+(result!==undefined?'disabled':'')+'>'+opt+'</label>').join('')+(result!==undefined?'<p class="explain"><strong>'+(vals[i]===correct?'Doğru. ':'Bir daha düşün. ')+'</strong>'+why+'</p>':'')+'</fieldset>').join('')+(result===undefined?'<button class="primary">Yanıtları kontrol et</button>':'<p class="score">Sonuç <strong>'+result+' / 3</strong></p>')+'</form>';
 }
-function attachCase(c,k){
- const form=stage.querySelector('#case');
- const remember=()=>{const data=new FormData(form);return inputs[k]={ids:data.getAll('evidence'),verdict:String(data.get('verdict')??'')};};
- const show=()=>{const x=inputs[k];const evidence=x.ids.length===c.required.length&&c.required.every(id=>x.ids.includes(id));const verdict=Number(x.verdict)===c.right;
- setResult('<p><strong>'+(evidence&&verdict?'Kanıt ve karar birbiriyle uyumlu.':'Tekrar incele: '+(!evidence?'kanıt seçimini ':'')+(!verdict?'kararını':'')+'.')+'</strong></p><p>'+esc(c.why)+'</p>');};
- form.addEventListener('change',remember);
- form.addEventListener('submit',e=>{e.preventDefault();const x=remember();if(!x.ids.length){setResult('<p>Bir kaynak seç ve kararını kontrol et.</p>');return;}complete();inputs[k].reviewed=true;show();});
+function timeline(){
+  const cards=GAME.dates.map(([id,name,date,desc])=>'<button type="button" class="record" data-date="'+id+'" '+(state.line.includes(id)?'disabled':'')+'><small>'+date+'</small><strong>'+name+'</strong><span>'+desc+'</span></button>').join('');
+  const slots=Array.from({length:4},(_,i)=>'<li>'+(state.line[i]?esc(pick(GAME.dates,state.line[i])[1]):'Henüz seçilmedi')+'</li>').join('');
+  return '<div class="records">'+cards+'</div><ol class="timeline" aria-label="Seçtiğin sıralama">'+slots+'</ol><div class="controls">'+btn('Son seçimi geri al','secondary','data-undo '+(!state.line.length?'disabled':''))+btn('Sıralamayı kontrol et','primary','data-line '+(state.line.length<4?'disabled':''))+'</div>';
+}
+function origins(){
+  return '<form id="links">'+GAME.roots.map(([id,name,desc])=>'<div class="source-row"><div><strong>'+name+'</strong><p>'+desc+'</p></div><label>Bilgiyi nereden aldı?<select name="'+id+'" required><option value="">Kaynak seç</option>'+GAME.origins.map(([value,label])=>'<option value="'+value+'" '+(state.links[id]===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label></div>').join('')+'<button class="primary">Bağlantıları kontrol et</button></form>';
+}
+function crop(){
+  return '<div class="controls segmented" aria-label="Afiş görünümü">'+btn('Afişin bir parçası','secondary','data-crop="0" aria-pressed="'+!state.crop+'"')+btn('Afişin tamamı','secondary','data-crop="1" aria-pressed="'+state.crop+'"')+'</div><div class="poster"><span>'+ (state.crop?'OKUL DUYURUSU · 18 MAYIS 2027':'SINIF GRUBUNDAKİ FOTOĞRAF')+'</span><strong>'+(state.crop?'Uçan robot gösterisi iptal.':'İPTAL')+'</strong><p>'+(state.crop?'Okul şenliği devam ediyor. Robot atölyesi ve sergi okul salonunda.':'Görselin üst ve alt kısmı paylaşımda görünmüyor.')+'</p></div><form id="crop-form"><fieldset><legend>Duyurunun tamamında ne iptal edilmiş?</legend>'+['Bütün şenlik','Yalnız uçan robot gösterisi','Robot atölyesi'].map((label,i)=>'<label class="choice"><input type="radio" name="read" value="'+i+'" required '+(state.cropAnswer===i?'checked':'')+'>'+label+'</label>').join('')+'</fieldset><button class="primary" '+(!state.seenFull?'disabled':'')+'>Kararımı kontrol et</button>'+(!state.seenFull?'<p class="quiet">Karar vermeden önce tam duyuruyu aç.</p>':'')+'</form>';
+}
+function newsroom(){
+  const selected=pick(GAME.actions,state.action);
+  return '<div class="records branches">'+GAME.actions.map(([id,label,desc])=>'<button type="button" class="record" data-action="'+id+'" aria-pressed="'+(state.action===id)+'"><small>'+(state.actions.includes(id)?'Denenmiş karar':'Karar seçeneği')+'</small><strong>'+label+'</strong><span>'+desc+'</span></button>').join('')+'</div>'+(selected?'<div class="outcome"><span>DENEDİĞİN KARARIN SONUCU</span><h3>'+selected[1]+'</h3><p>'+selected[3]+'</p></div>':'<p class="quiet">Bir seçeneğe dokun ve ne olduğunu gör.</p>')+'<p class="quiet">İncelenen sonuç: '+state.actions.length+' / '+GAME.actions.length+'</p>'+btn('Bu kararı dosyaya kaydet','primary','data-confirm '+(state.actions.length<2?'disabled':''));
+}
+function transfer(){
+  const t=state.transfer;
+  return '<div class="claim">'+GAME.transfer.claim+'</div><div class="records">'+GAME.transfer.sources.map(([id,title,body])=>'<details class="record"><summary><strong>'+id+' · '+title+'</strong></summary><p>'+body+'</p></details>').join('')+'</div><form id="transfer"><fieldset><legend>Hangi iki kişi bilgiyi kendi duyurusundan ya da kendi gördüğünden aktarıyor?</legend>'+GAME.transfer.sources.map(([id,title])=>'<label class="choice"><input type="checkbox" name="evidence" value="'+id+'" '+(t.evidence?.includes(id)?'checked':'')+'>'+id+' · '+title+'</label>').join('')+'</fieldset><label class="field">Kararın<select name="verdict" required><option value="">Karar seç</option>'+choices.map((v,i)=>'<option value="'+i+'" '+(t.verdict===String(i)?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="field">Arkadaşına doğru saati ve yeri yaz.<textarea name="records" maxlength="180" rows="2" required placeholder="Robot atölyesi saat …, …">'+esc(t.records)+'</textarea></label><label class="field">Neden bu iki ipucunu seçtin?<textarea name="reason" maxlength="250" rows="3" required placeholder="Birinci ipucu … İkinci ipucu …">'+esc(t.reason)+'</textarea></label><p class="quiet">İpuçlarının ne kadar yeni olduğunu ve birbirinin kopyası olup olmadığını düşün.</p><button class="primary">Kararımı kontrol et</button></form>';
 }
 function report(){
- const t=inputs.transfer;
- const lines=['Dijital Dedektif · Öğrenme raporu','Bu rapor öğrenci adı içermez. Puanlar sınıf uygulaması sonucu değildir.',
-   'Tamamlanan adım: '+finished.size+'/8',
-   'Ön kontrol: '+(scores.pre===undefined?'tamamlanmadı':scores.pre+'/4'),
-   'Son kontrol: '+(scores.post===undefined?'tamamlanmadı':scores.post+'/4')];
- if(t)lines.push('İddia: '+moduleData.transfer.claim,'Karar: '+(moduleData.verdicts[t.verdict]??'seçilmedi'),'Kaynaklar: '+t.evidence,'Gerekçe: '+t.reason,'Paylaşım kararı: '+t.action);
- const url=URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}));
- const a=document.createElement('a');a.href=url;a.download='dijital-dedektif-raporu.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  return '<div class="report"><h3>Dedektif raporum</h3><p>Isınma: '+(state.results.before??'—')+' / 3 · Son üç soru: '+(state.results.after??'—')+' / 3</p><p>'+state.done.size+' / 7 görev tamamlandı.</p>'+btn('Raporu indir (.txt)','secondary','data-download '+(!state.done.size?'disabled':''))+'</div>';
 }
-function transferView(c){const t=inputs.transfer??{};return '<div class="callout"><strong>Yeni iddia</strong><p>'+esc(c.claim)+'</p></div>'+sources(c.sources)+
- '<form id="transfer"><label for="decision" class="field">Kararın</label><select id="decision" name="verdict" required><option value="">Seç</option>'+moduleData.verdicts.map((v,i)=>'<option value="'+i+'"'+(String(t.verdict??'')===String(i)?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'+
- [['evidence','İki kaynak kodu yaz ve her bir kaynağın ne gösterdiğini belirt.'],['reason','Kaynakların güncelliğini veya birbirinden bağımsızlığını açıklayarak kararını gerekçelendir.'],['action','Paylaşır mısın, bekler misin, yoksa düzeltme mi yaparsın? Neden?']].map(([k,v])=>'<label for="'+k+'" class="field">'+v+'</label><textarea id="'+k+'" name="'+k+'" rows="3" minlength="10" maxlength="350" required>'+esc(t[k]??'')+'</textarea>').join('')+'<p class="quiet">Ad, okul adı, kullanıcı adı veya başka kişisel bilgi yazma.</p><button class="primary" type="submit">Dosyaya ekle</button></form>';}
-function render(focus=false){
- const i=current;
- let html='<p class="eyebrow">ADIM '+(i+1)+' · '+moduleData.times[i]+' DAKİKA</p><h2 tabindex="-1">'+esc(moduleData.steps[i])+'</h2>';
- if(i===0)html+='<p>Dört kısa soruyla başla. İlk yanıtların son kontrolle karşılaştırılmak üzere bir kez puanlanır.</p>'+questions('pre',moduleData.pre);
- if(i===1)html+='<p><strong>İddia</strong> kanıtla sınanabilir; <strong>görüş</strong> kişisel değerlendirme içerir. İddia gerçek çıkmak zorunda değildir.</p>'+questions('sorts',moduleData.sorts);
- if(i===2)html+='<p>“Okul bahçesindeki fidanlar yarın dikilecek” gönderisini birlikte inceleyelim.</p><ol><li><strong>İddiayı ayır.</strong> Hangi yer, iş ve zaman kontrol edilebilir?</li><li><strong>İlk kaynağa git.</strong> Paylaşanın ne dediği ile bahçe ekibinin güncel duyurusunu karşılaştır.</li><li><strong>Bağımsız kanıt ara.</strong> Başka biri aynı duyuruyu kopyalamışsa bu ikinci kanıt değildir. Malzeme teslim çizelgesi ayrı bir kayıt olabilir.</li><li><strong>Karar ver.</strong> Kanıt eksikse “bilmiyorum” diyebilir ve paylaşmayı erteleyebilirsin.</li></ol><details><summary>Öğretmenin örnek düşünmesi</summary><p>“Teslim çizelgesi malzemelerin geldiğini gösteriyor ama tek başına dikimin yarın yapılacağını göstermez. Tarihli duyuruyu ve ayrı işlem kaydını birlikte ararım.”</p></details>';
- if(i>=3&&i<=5)html+='<p>Kartları aç. Kanıtın hangi iddiayı, hangi tarihte desteklediğini düşün.</p>'+caseView(moduleData.practice[i-3],'case'+i);
- if(i===6)html+='<p>Bu kez yalnızca karar seçme: kanıt ve gerekçenle savun. Yanıtını yazdıktan sonra eşinle rubriğe göre karşılaştır.</p>'+transferView(moduleData.transfer);
- if(i===7)html+='<p>Yeni örneklerle dört beceriyi yeniden kontrol et. Sonunda raporunu indirebilirsin.</p>'+questions('post',moduleData.post);
- stage.innerHTML=html+'<div id="result" class="feedback" role="status" aria-live="polite"></div><div class="actions" id="actions"></div>';
- const actions=stage.querySelector('#actions');
- if(i===0)attachQuiz('pre',moduleData.pre);
- if(i===1)attachQuiz('sorts',moduleData.sorts);
- if(i===2)actions.append(button('Örneği inceledim',()=>{complete();setResult('<p>Şimdi yöntemi kendi vakanda dene.</p>');},true));
- if(i>=3&&i<=5)attachCase(moduleData.practice[i-3],'case'+i);
- if(i===6){
-  const form=stage.querySelector('#transfer');
-  const read=()=>Object.fromEntries(new FormData(form));
-  form.addEventListener('input',()=>{inputs.transfer=read();});
-  form.addEventListener('submit',e=>{e.preventDefault(); const x=read(); if(['evidence','reason','action'].some(k=>x[k].trim().length<10)){setResult('<p>Her açıklama en az 10 boşluk dışı karakter içermeli.</p>');return;}inputs.transfer=x;complete();setResult('<p>Dosyan kaydedildi. Eşine şu soruyu sor: “Hangi iki kayıt kararıma doğrudan dayanak oldu?” Açık uçlu yanıtlarına öğretmenin rubrikle dönüt verecek.</p>');});
- }
- if(i===7){attachQuiz('post',moduleData.post);actions.append(button('Raporu indir (.txt)',report,true));}
- if(i>0)actions.append(button('Önceki adım',()=>go(i-1)));
- if(i<7)actions.append(button('Sonraki adım',()=>go(i+1)));
- if(focus){const h=stage.querySelector('h2');h.focus({preventScroll:true});stage.scrollIntoView({block:'nearest'});}
+function download(){
+  const b=state.report;
+  const body=['DİJİTAL DEDEKTİF RAPORU','Tamamlanan görevler: '+state.done.size+' / 7','Isınma: '+(state.results.before??'tamamlanmadı'),'Son üç soru: '+(state.results.after??'tamamlanmadı'),'Paylaşım kararın: '+(pick(GAME.actions,state.editorial)?.[1]??'kaydedilmedi'),...(b?['','Robot atölyesi',GAME.transfer.claim,'Kaynaklar: '+b.evidence.join(', '),'Karar: '+choices[Number(b.verdict)],b.records,b.reason]:[]),'','Yazılı gerekçeyi öğretmen değerlendirir.'].join('\n');
+  const url=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='dedektif-raporum.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
-function go(i){current=i;updateNav();render(true);}
-moduleData.steps.forEach((label,i)=>{const el=button('',()=>go(i));el.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span><span>'+esc(label)+'</span>';nav.append(el);});
-updateNav();render();
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button');if(!el)return;
+  const d=el.dataset;
+  if(d.go!==undefined)go(Number(d.go));
+  if(d.date){state.line.push(d.date);render();say('Eklendi: '+pick(GAME.dates,d.date)[1]+'. '+state.line.length+' / 4 kayıt.');}
+  if('undo' in d){state.line.pop();render();say('Son seçim kaldırıldı.');}
+  if('line' in d){const ok=same(state.line,GAME.order);if(ok)complete(1);say(ok?'Doğru sıra. 2026 belgesi yalnızca geçen yılı anlatıyor. Bu yıl için son güncellemeyi kullan.':'Henüz doğru sıra değil. Önce yıla, sonra gün ve saate bak. Son seçimi geri alarak yeniden dene.');}
+  if('crop' in d){state.crop=d.crop==='1';state.seenFull ||= state.crop;render();stage.querySelector('[data-crop="'+d.crop+'"]').focus();}
+  if(d.action){state.action=d.action;if(!state.actions.includes(d.action))state.actions.push(d.action);render();stage.querySelector('[data-action="'+d.action+'"]').focus();say('Bu kararı denedin: '+pick(GAME.actions,d.action)[3]);}
+  if('confirm' in d){if(state.action==='share'){say('Bu kararı yeniden düşün: Okulun son duyurusuna bir kez daha bak. Şenliğin hangi bölümü iptal?');return;}state.editorial=state.action;complete(4);say('Paylaşım kararın kaydedildi: '+pick(GAME.actions,state.action)[1]+'.');}
+  if('download' in d)download();
+});
+document.addEventListener('change',e=>{
+  if(e.target.form?.id==='crop-form')state.cropAnswer=Number(e.target.value);
+  if(e.target.form?.id==='links')state.links[e.target.name]=e.target.value;
+});
+document.addEventListener('input',e=>{
+  if(e.target.form?.id!=='transfer')return;
+  const data=new FormData(e.target.form);state.transfer={...Object.fromEntries(data),evidence:data.getAll('evidence')};
+});
+stage.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;const d=new FormData(f);
+  if(f.dataset.quiz){const key=f.dataset.quiz;const answers=GAME[key].map((_,i)=>Number(d.get('q'+i)));state.answers[key]=answers;state.results[key]=answers.filter((v,i)=>GAME[key][i][2]===v).length;complete(key==='before'?0:6);render();say('Sonuç: '+state.results[key]+' / 3. Açıklamalar yanıtların altında.');}
+  if(f.id==='links'){state.links=Object.fromEntries(d);const misses=GAME.roots.filter(([id,,,root])=>state.links[id]!==root);if(misses.length){say('Tekrar bak: '+misses.map(s=>s[1]).join(', ')+'. Kartların içinde, herkesin bilgiyi nereden aldığı yazıyor.');}else{complete(2);say('Doğru! Deniz sınıf mesajını okudu. Ece, Okul Radar’ı paylaştı. Görevli ise kendi yaptığı hazırlığı yazdı.');}}
+  if(f.id==='crop-form'){if(d.get('read')==='1'&&state.seenFull){complete(3);say('Doğru. “İptal” sözü tek başına şenliğin tamamının iptal edildiğini göstermiyor.');}else say('Afişin tamamıdaki başlık ve devamındaki iki cümleyi birlikte oku.');}
+  if(f.id==='transfer'){state.transfer={...Object.fromEntries(d),evidence:d.getAll('evidence')};if(!['records','reason'].every(key=>state.transfer[key].trim())){say('İki kutuya da kısa bir yanıt yaz.');return;}if(!same([...state.transfer.evidence].sort(),GAME.transfer.pairs)||state.transfer.verdict!=='1'){say('İpucu: Dünkü programı ve kopyalanan mesajı bir kenara koy. Yeni saati birbirinden ayrı anlatan iki kartı ara.');return;}state.report={...state.transfer};complete(5);say('Doğru! Öğretmenin duyurusunda ve görevlinin kendi notunda saat 13.30 ve okul salonu yazıyor. Yazdığın yanıtlar rapora eklendi.');}
+});
+$('start').addEventListener('click',e=>{e.preventDefault();go(state.mission);});
+render();

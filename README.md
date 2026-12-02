@@ -1,33 +1,19 @@
 # Dijital Dedektif Atölyesi
 
-**7. sınıf · 2 × 40 dakika · İnternette bilgiyi doğrulama**
+[Canlı atölye](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/) · [Öğretmen rehberi](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/ogretmen.html) · [Yazdırılabilir sınıf kartları](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/foy.html)
 
-[Canlı öğrenci atölyesi](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/) · [ADDIE öğretmen rehberi](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/ogretmen.html) · [Yazdırılabilir öğrenci föyü](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/foy.html)
+Beşinci sınıf için etkileşimli bir bilgi doğrulama etkinliği. Öğrenciler okul şenliği hakkındaki kurgu bir söylentiyi araştırır.
 
-Öğrenciler doğrulanabilir iddiayı görüşten ayırır, duyurunun aslını ve tarihini kontrol eder, kopya paylaşımlar ile bağımsız kanıt arasındaki farkı bulur. Üç kurgusal vaka üzerinden karar verir ve yeni bir vakada kararını gerekçelendirir.
+- Üç bilgi kartı kısa örnekler ve anında geri bildirimli sorularla tarih, kaynak ve duyurunun tamamını tanıtır.
+- Yedi görev arasında kart sıralama, kaynak eşleştirme, eksik afişi açma ve paylaşım kararlarını deneme bulunur.
+- Öğrenciler iki ayrı ipucuyla robot atölyesi duyurusunu kontrol eder ve isterlerse ilerleme raporunu indirir.
+- Öğretmen rehberi iki ders saatlik ADDIE planı, cevap anahtarı ve değerlendirme tablosu içerir. Bilgi kartları ve görevler yazdırılabilir.
 
-| Materyal | İçerik |
-|---|---|
-| [Öğrenci atölyesi](dist/index.html) | Sekiz etkinlik, ön ve son kontrol, kaynak kartları ve indirilebilir rapor |
-| [ADDIE öğretmen rehberi](dist/ogretmen.html) | Analiz, tasarım, geliştirme, uygulama ve değerlendirme; ders akışı, rubrik, cevap anahtarı ve pilot planı |
-| [Yazdırılabilir öğrenci föyü](dist/foy.html) | Bilgisayar veya internet kullanmadan uygulanabilecek soru ve vaka kartları |
+Öğrenci yanıtları yalnızca açık sayfanın belleğinde kalır. Sayfa yenilendiğinde veya kapatıldığında silinir.
 
-## Yerelde çalıştır
+## Yerelde
 
-Depoyu indir, proje klasörüne gir ve aşağıdaki komutu çalıştır:
-
-```bash
+```sh
 python3 -m http.server 8000 --directory dist
+node --test tests/content.cjs
 ```
-
-Tarayıcıda [http://localhost:8000](http://localhost:8000) adresini aç. GitHub'ın dosya görünümü kaynak kodunu gösterir; etkileşimler için uygulamayı tarayıcıda çalıştır.
-
-## Test
-
-```bash
-node --test tests/*.cjs
-```
-
-Tarayıcıda sekiz adım ve rapor indirme akışı doğrulandı. Sınıf pilotu henüz yapılmadı.
-
-Tüm vakalar kurgusaldır. Uygulama hesap açmaz, öğrenci yanıtlarını sunucuya göndermez ve sekme kapatıldığında ilerlemeyi saklamaz. Rapor indirilirse cihazda metin dosyası kalır.
