@@ -21,13 +21,12 @@
     <section class="hero shell" aria-labelledby="title">
       <div class="pitch">
         <p class="kicker">5. Sınıf · Dijital Dedektif Atölyesi</p>
-        <h1 id="title">Şenlik gerçekten<br><em>iptal mi?</em></h1>
+        <h1 id="title">Şenlik gerçekten <em>iptal mi?</em></h1>
         <p>Sınıf grubunda bir mesaj dolaşıyor. Okul şenliği iptal olmuş olabilir! Kartları aç, ipuçlarını topla ve ne olduğunu bul.</p>
         <div class="controls"><a class="primary" href="#kartlar">Bilgi kartlarını aç</a><a class="secondary" id="start" href="#atolye">Göreve başla</a></div>
       </div>
       <div class="hero-art" aria-hidden="true">
         <img src="./dedektif.webp" alt="" width="900" height="600" fetchpriority="high">
-        <span class="case-label">OKUL ŞENLİĞİ DOSYASI</span>
       </div>
     </section>
 
@@ -38,13 +37,19 @@
           <p class="card-count" id="card-count" role="status">0 / 3 kart çözüldü</p>
         </div>
         <div class="info-grid" id="info-cards"></div>
+        <div id="card-panels"></div>
       </div>
     </section>
 
     <section id="atolye" class="workshop shell" aria-labelledby="workshop-heading">
       <div class="section-head"><div><h2 id="workshop-heading">Dedektif görevleri</h2><p>Okul şenliğine ait ipuçlarını incele ve sınıfa ne söyleyeceğine karar ver.</p></div></div>
       <div class="desk">
-        <aside class="board"><div class="board-label">İlerlemen <span id="count"></span></div><progress id="meter" aria-label="Tamamlanan görevler" max="7" value="0"></progress><nav id="missions" aria-label="Görevler"></nav></aside>
+        <aside class="board" id="task-board">
+          <div class="board-label"><span>İlerlemen</span><span id="count" aria-live="polite"></span></div>
+          <progress id="meter" aria-label="Tamamlanan görevler" max="7" value="0"></progress>
+          <label class="mobile-tasks">Görev seç<select id="mission-picker"></select></label>
+          <nav id="missions" aria-label="Görevler"></nav>
+        </aside>
         <div id="stage" class="stage" tabindex="-1"></div>
       </div>
     </section>
