@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="5. sınıf için etkileşimli dijital dedektif atölyesi. Bilgi kartlarını aç, ipuçlarını incele ve okul söylentisini çöz.">
+  <title>Dijital Dedektif Atölyesi | 5. Sınıf</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./missions.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+  <header class="mast">
+    <div class="bar shell">
+      <a href="./" class="brand"><span class="brand-icon" aria-hidden="true"></span>Dijital Dedektif</a>
+      <nav aria-label="Site"><a href="./">Yıllık dersler</a><a href="#kartlar">Bilgi kartları</a><a href="#atolye">Görevler</a><a href="./ogretmen.html">Öğretmen rehberi</a></nav>
+    </div>
+  </header>
+  <main id="icerik">
+    <section class="hero shell" aria-labelledby="title">
+      <div class="pitch">
+        <p class="kicker">5. Sınıf · Dijital Dedektif Atölyesi</p>
+        <h1 id="title">Şenlik gerçekten <em>iptal mi?</em></h1>
+        <p>Sınıf grubunda bir mesaj dolaşıyor. Okul şenliği iptal olmuş olabilir! Kartları aç, ipuçlarını topla ve ne olduğunu bul.</p>
+        <div class="controls"><a class="primary" href="#kartlar">Bilgi kartlarını aç</a><a class="secondary" id="start" href="#atolye">Göreve başla</a></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="./dedektif.webp" alt="" width="900" height="600" fetchpriority="high">
+      </div>
+    </section>
+
+    <section id="kartlar" class="cards-area" aria-labelledby="cards-heading">
+      <div class="shell">
+        <div class="section-head">
+          <div><h2 id="cards-heading">Bilgi kartları</h2><p>Kartı aç, örneği oku ve küçük soruyu çöz.</p></div>
+          <p class="card-count" id="card-count" role="status">0 / 3 kart çözüldü</p>
+        </div>
+        <div class="info-grid" id="info-cards"></div>
+        <div id="card-panels"></div>
+      </div>
+    </section>
+
+    <section id="atolye" class="workshop shell" aria-labelledby="workshop-heading">
+      <div class="section-head"><div><h2 id="workshop-heading">Dedektif görevleri</h2><p>Okul şenliğine ait ipuçlarını incele ve sınıfa ne söyleyeceğine karar ver.</p></div></div>
+      <div class="desk">
+        <aside class="board" id="task-board">
+          <div class="board-label"><span>İlerlemen</span><span id="count" aria-live="polite"></span></div>
+          <progress id="meter" aria-label="Tamamlanan görevler" max="7" value="0"></progress>
+          <label class="mobile-tasks">Görev seç<select id="mission-picker"></select></label>
+          <nav id="missions" aria-label="Görevler"></nav>
+        </aside>
+        <div id="stage" class="stage" tabindex="-1"></div>
+      </div>
+    </section>
+    <noscript><p class="shell">Etkinlikleri açmak için JavaScript gerekir.</p></noscript>
+  </main>
+  <footer class="shell"><p>Okul ve olaylar kurgudur. İlerlemen sayfayı yenileyince sıfırlanır.</p><a href="./foy.html">Yazdırılabilir sınıf kartları</a></footer>
+</body>
+</html>

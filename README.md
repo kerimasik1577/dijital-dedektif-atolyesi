@@ -1,10 +1,30 @@
 # Dijital Dedektif Atölyesi
 
+**5. sınıf Bilişim Teknolojileri ve Yazılım · 36 hafta · 72 ders saati**
+
+[Yıllık atölyeyi aç](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/) · [Yıllık öğretmen rehberi](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/#rehber) · [MEB öğretim programı](https://mufredat.meb.gov.tr/ProgramDetay.aspx?PID=2024)
+
+Her haftada üç bilgi kartı, üç adımlı bir uygulama, çalışma defteri, iki ürün ölçütü ve iki çıkış sorusu bulunur. Öğrenciler önceki haftayı tekrar edebilir, çalışmalarını yazdırabilir ve isterlerse kendi tarayıcılarında saklayabilir.
+
+| Haftalar | Tema | Ders saati |
+| --- | --- | --- |
+| 1–7 | Bilişim teknolojilerinin hayatımızdaki yeri | 14 |
+| 8–13 | Dijital ürün tasarım ve geliştirme | 12 |
+| 14–16 | Bilgisayar ağları ve iletişim | 6 |
+| 17–18 | Bilişim etiği ve siber güvenlik | 4 |
+| 19–22 | Yapay zekâ | 8 |
+| 23–34 | Yazılım tasarımı ve programlama | 24 |
+| 35–36 | Okul temelli proje | 4 |
+
+Öğretmen haftaları okul takvimine uyarlayabilir. Programlama haftalarındaki robot deneme alanı hareket, dönüş ve tekrar komutlarıyla çalışır. Görsel, belge, sunum ve kapsamlı blok projelerinde haftanın yönergesine göre uygun bir düzenleme aracı kullanılır.
+
+## Şenlik dosyası
+
 **5. sınıf · 2 ders saati (2 × 40 dakika) · İnternette bilgi doğrulama**
 
 Sınıf grubunda “Okul şenliği iptal!” diye bir mesaj dolaşıyor. Öğrenciler dijital dedektif rolüne girip okul duyurularını, mesajları ve afişleri inceliyor. Sonra arkadaşlarına ne söyleyeceklerine karar veriyorlar.
 
-[Atölyeyi aç](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/) · [ADDIE öğretmen rehberi](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/ogretmen.html) · [Yazdırılabilir sınıf kartları](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/foy.html)
+[Şenlik dosyasını aç](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/senlik.html) · [ADDIE öğretmen rehberi](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/ogretmen.html) · [Yazdırılabilir sınıf kartları](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/foy.html)
 
 ## Bilgi kartları
 
@@ -50,5 +70,5 @@ python3 -m http.server 8000 --directory dist
 İçerik testlerini çalıştırmak için Node.js kullanın.
 
 ```sh
-node --test tests/content.cjs
+node --test tests/*.cjs
 ```
