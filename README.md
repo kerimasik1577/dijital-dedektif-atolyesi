@@ -4,7 +4,7 @@
 
 [Yıllık atölyeyi aç](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/) · [Yıllık öğretmen rehberi](https://kerimasik1577.github.io/dijital-dedektif-atolyesi/#rehber) · [MEB öğretim programı](https://mufredat.meb.gov.tr/ProgramDetay.aspx?PID=2024)
 
-Her haftada üç bilgi kartı, üç adımlı bir uygulama, çalışma defteri, iki ürün ölçütü ve iki çıkış sorusu bulunur. Öğrenciler önceki haftayı tekrar edebilir, çalışmalarını yazdırabilir ve isterlerse kendi tarayıcılarında saklayabilir.
+Her hafta iki 40 dakikalık ders olarak açılır. İlk derste öğrenci vakaya tahmin yazar, üç bilgi kartı ve çözümlü örnek üzerinde çalışır, üç kanıt kaydını inceler ve kararlarını geri bildirimle sınar. İkinci derste ürün oluşturur, yeni duruma aktarır, akran testiyle düzeltir ve iki çıkış sorusunu çözer. Öğretmen konuya özel öğretim notlarını açabilir. Öğrenciler çalışmalarını yazdırabilir ve isterlerse kendi tarayıcılarında saklayabilir.
 
 | Haftalar | Tema | Ders saati |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ Sınıf grubunda “Okul şenliği iptal!” diye bir mesaj dolaşıyor. Öğren
 
 Öğretmen rehberinde iki derslik ADDIE planı, cevap anahtarı ve değerlendirme ölçütleri bulunur. Kartlar ve görevler yazdırılıp kâğıt üzerinde de uygulanabilir.
 
-GitHub Pages sürümü hesap gerektirmez. Okul ve olaylar kurgudur. Öğrenci yanıtları açık sayfada tutulur ve sayfa yenilendiğinde veya kapatıldığında sıfırlanır. İndirilen rapor cihazda kalır.
+GitHub Pages sürümü hesap gerektirmez. Okul ve olaylar kurgudur. Şenlik dosyasındaki yanıtlar açık sayfada tutulur ve sayfa yenilendiğinde veya kapatıldığında sıfırlanır. Yıllık derslerde isteğe bağlı cihaz kaydı bulunur. İndirilen rapor cihazda kalır.
 
 ## Yerelde çalıştırma
 

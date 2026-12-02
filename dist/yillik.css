@@ -27,3 +27,21 @@
 .memory label{display:block;margin:.55rem 0}
 .memory p{font-size:.94rem}
 .weekly .kicker{margin-top:1rem}
+.weekly{max-width:1140px}
+.work-layout{display:grid;grid-template-columns:minmax(195px,25%) minmax(0,1fr);gap:1rem;align-items:start}
+.work-nav{background:#f2f5e8;border:1px solid var(--line);border-radius:16px;padding:1rem}
+.work-nav nav{display:grid;gap:.3rem}
+.work-nav nav strong:not(:first-child){margin-top:.8rem}
+.work-nav button{display:flex;align-items:center;justify-content:space-between;gap:.45rem;text-align:left;min-height:42px;background:transparent;border:1px solid transparent;border-radius:8px;padding:.4rem .55rem;color:var(--ink)}
+.work-nav small{white-space:nowrap}.work-nav button[aria-current=step]{background:white;border-color:var(--forest);font-weight:700}
+.phase-picker{display:none}.phase-deck{min-width:0}.phase-deck .phase{margin:0;padding:clamp(1rem,3vw,2rem)}
+.phase h3,.sample{margin-top:1rem}.case-text,.evidence-grid article{background:#f2f5e8;padding:1rem;border-radius:12px}.evidence-grid{display:grid;gap:.6rem}.evidence-grid article h3{margin:0 0 .4rem}.phase label:has(+textarea){margin-top:1rem}
+@media(max-width:760px){.work-layout{grid-template-columns:minmax(0,1fr)}.work-nav nav{display:none}.phase-picker{display:block}}
+@media print{.work-layout{display:block}.work-nav{display:none}.phase-deck section.phase[hidden],.phase-deck section.phase{display:block!important}.phase-deck .phase{padding:.5rem 0}.phase .no-print{display:none}.phase-deck .phase select{display:block}.phase h2{break-after:avoid}}
+@media print{
+ .phase .print-note:empty{display:block;min-height:2.5rem;border-bottom:1px dotted #687568}
+ .phase .week-status:empty{display:none}
+ .phase .evidence-grid article,.phase h3{break-inside:avoid}
+ .phase .case-text,.phase .evidence-grid article{border:1px solid #c3cbbc}
+}
+.robot-grid{display:grid;grid-template-columns:repeat(4,1fr);max-width:13rem;border:1px solid var(--forest);margin:.7rem 0}.robot-grid span{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);background:#f2f5e8;font-size:1.4rem}

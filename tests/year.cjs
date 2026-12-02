@@ -30,3 +30,19 @@ test('each week contains distinct teaching cards, a project, criteria and scored
     }
   }
 });
+
+test('all 36 extended workshops have individual evidence, decision feedback and teaching notes',()=>{
+  const src=['a','b','c'].map(id=>fs.readFileSync(path.join(root,'atolye-'+id+'.js'),'utf8')).join('\n');
+  const workshops=vm.runInNewContext(src+'\n;[...workA,...workB,...workC]');
+  assert.equal(workshops.length,lessons.length);
+  for(const key of ['hook','predict','model','challenge','peer','exemplar','teacher']){
+    assert.equal(new Set(workshops.map(w=>w[key])).size,36);
+    assert.ok(workshops.every(w=>typeof w[key]==='string' && w[key].length>15));
+  }
+  for(const item of workshops){
+    assert.equal(item.evidence.length,3);
+    assert.equal(item.sort.length,3);
+    assert.equal(new Set(item.labels).size,3);
+    for(const [s,i,why] of item.sort) assert.ok(s && Number.isInteger(i) && item.labels[i] && why);
+  }
+});
