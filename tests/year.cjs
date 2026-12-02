@@ -46,3 +46,24 @@ test('all 36 extended workshops have individual evidence, decision feedback and 
     for(const [s,i,why] of item.sort) assert.ok(s && Number.isInteger(i) && item.labels[i] && why);
   }
 });
+
+test('each week has a playable activity with feedback for every card',()=>{
+  const games=vm.runInNewContext(fs.readFileSync(path.join(root,'oyunlar.js'),'utf8')+'\nweeklyGames');
+  assert.equal(games.length, lessons.length);
+  assert.equal(new Set(games.map(g=>g.title)).size, lessons.length);
+  assert.equal(new Set(games.map(g=>g.type)).size,4);
+  for(const g of games){
+    assert.ok(g.prompt && g.items.length>=3 && g.items.every(Boolean));
+    assert.equal(g.items.length,g.why.length);
+    assert.ok(g.why.every(Boolean));
+    if(g.type==='spot'){
+      assert.equal(g.keys.length,1);
+      assert.ok(g.items[g.keys[0]]);
+    } else {
+      const slots=g.type==='order'?g.items:g.targets;
+      assert.equal(g.keys.length,g.items.length);
+      assert.ok(g.keys.every(i=>Number.isInteger(i) && slots[i]));
+      assert.equal(new Set(g.keys).size,slots.length);
+    }
+  }
+});

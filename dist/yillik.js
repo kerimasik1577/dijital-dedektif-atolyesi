@@ -76,13 +76,14 @@ function workshopView(lesson, item, number) {
     <p class="week-status" role="status"></p></fieldset>`).join('');
   const phases = [
     `<p class="case-text">${escapeHtml(item.hook)}</p><p>${escapeHtml(item.predict)}</p>
+    <button type="button" class="secondary no-print" data-step="3">Haftanın oyununa git</button>
     ${writingBox('prediction','İlk tahminim ve nedenim')}<p class="quiet">Önce tek başına düşün. Sonra eşinin hangi ayrıntıyı fark ettiğini dinle. Tek başına çalışıyorsan tahminine karşı bir ihtimal yaz.</p>`,
     `<div class="week-cards">${lesson.cards.map(([title,body])=>`<details><summary>${escapeHtml(title)}</summary><p>${escapeHtml(body)}</p></details>`).join('')}</div>
     <h3>Çözümlü örnek</h3><p>${escapeHtml(item.model)}</p>${writingBox('modelnote','Örnekteki hangi adımı başka birine nasıl anlatırsın?')}`,
     `<p>Üç kaydı incele. İlk tahminini destekleyen ya da değiştirmeni sağlayan iki ayrıntıyı seç.</p><div class="evidence-grid">
     ${item.evidence.map(([name,body],j)=>`<article><h3>${escapeHtml(name)}</h3><p>${escapeHtml(body)}</p><label><input type="checkbox" name="e${j}"> Kararımda bu kaydı kullanacağım</label></article>`).join('')}</div>
     ${writingBox('evidence','Kaydın adı, bulduğum ayrıntı ve çıkardığım sonuç')}`,
-    `<details class="sample"><summary>Tahminimi ve seçtiğim kayıtları gör</summary><p data-recall></p></details><form data-sort><p>Her durum için uygun kategoriyi seç. Kararını kontrol ettikten sonra gerekirse seçimini değiştir.</p>${sortTask}<button class="primary">Kararlarımı kontrol et</button></form>
+    `<details class="sample"><summary>Tahminimi ve seçtiğim kayıtları gör</summary><p data-recall></p></details><div class="game-board" data-game></div><details><summary>Ek alıştırma · Üç kararı sınıflandır</summary><form data-sort><p>Her durum için uygun kategoriyi seç. Kararını kontrol ettikten sonra gerekirse seçimini değiştir.</p>${sortTask}<button class="primary">Kararlarımı kontrol et</button></form></details>
     ${writingBox('decision','İlk tahminime şimdi ne eklerim?')}`,
     `<ol>${lesson.task.map(s=>'<li>'+escapeHtml(s)+'</li>').join('')}</ol>
     ${number===16?'<a class="secondary" href="./senlik.html" target="_blank" rel="noopener">Şenlik dosyasını yeni sekmede incele</a>':''}
@@ -92,8 +93,8 @@ function workshopView(lesson, item, number) {
     <details class="sample"><summary>Çözümümü bir örnekle karşılaştır</summary><p>${escapeHtml(item.exemplar)}</p></details>`,
     `<p>${escapeHtml(item.peer)}</p><details class="sample"><summary>Önceki adımlarda yazdığım çözümleri aç</summary><p data-products></p></details><p class="quiet">Tek başına çalışıyorsan test eden kişinin rolünü üstlen. Ölçütlerden birini seçip kendi ürününde kanıtını göster.</p>${lesson.criteria.map((criterion,i)=>`<label><input type="checkbox" name="c${i}"> ${escapeHtml(criterion)}</label>`).join('')}
     ${writingBox('revision','Aldığım geri bildirim ve ürünümde yaptığım düzeltme')}`,
-    `<form>${questions(lesson,number)}<button class="primary">Yanıtlarımı kontrol et</button></form>
-    ${number>1?'<details class="sample"><summary>Ek tekrar · Önceki haftayı hatırla</summary><form>'+questions(lessons[number-2],number-1,true)+'<button class="secondary">Tekrarı kontrol et</button></form></details>':''}`
+    `<form>${questions(lesson,number)}<button class="primary">Yanıtlarımı kontrol et</button></form></details>
+    ${number>1?'<details class="sample"><summary>Ek tekrar · Önceki haftayı hatırla</summary><form>'+questions(lessons[number-2],number-1,true)+'<button class="secondary">Tekrarı kontrol et</button></form></details></details>':''}`
   ];
   const nav = schedule.map(([name, minutes],i)=>`<button type="button" data-step="${i}">${name}<small>${minutes} dk</small></button>`);
   return `<details class="week-block"><summary>Bu haftanın öğretmen notları</summary><p>${escapeHtml(item.teacher)}</p><p>Kanıt masasındaki kayıtları paylaştırın. İlk ders sonunda karar gerekçelerini, ikinci ders sonunda ilk ürün ile düzeltilmiş ürünü karşılaştırın.</p></details>
@@ -146,6 +147,12 @@ function openWeek(number) {
     '<nav class="controls" aria-label="Haftalar">'+(number>1?'<a class="secondary" href="#hafta-'+(number-1)+'">Önceki hafta</a>':'')+(number<36?'<a class="primary" href="#hafta-'+(number+1)+'">Sonraki hafta</a>':'<a class="primary" href="#dersler">Yıllık plana dön</a>')+'<button class="secondary" type="button" id="download-week">Ders dosyamı indir</button><button class="secondary" type="button" id="print-week">Haftayı yazdır</button></nav>';
   if (byId('blocks')) blockStudio(byId('blocks'));
   const saved = drafts.get(number) || {};
+  mountWeeklyGame(week.querySelector('[data-game]'), weeklyGames[number-1], saved.game, state=>{
+    const draft=drafts.get(number)||{};
+    draft.game=state;
+    drafts.set(number,draft);
+    saveDrafts();
+  });
   showPhase(Number.isInteger(saved.phase) && saved.phase>=0 && saved.phase<8 ? saved.phase : 0);
   week.querySelectorAll('textarea[name], select[name]').forEach(field=>{
     if (saved[field.name] !== undefined) field.value=saved[field.name];
@@ -167,6 +174,14 @@ function downloadWork(number) {
   for(const [key,title] of [['prediction','İlk tahmin'],['modelnote','Örnekten öğrendiğim'],['evidence','Kanıtlarım'],['decision','Son kararım'],['notes','Ürünüm'],['transfer','Yeni duruma çözümüm'],['revision','Düzeltmem']]) {
     lines.push('',title,draft[key]||'Henüz yazılmadı.');
   }
+  const game=weeklyGames[number-1];
+  lines.push('','Haftanın oyunu · '+game.title);
+  if(game.type==='spot') lines.push(game.items[draft.game?.choice]||'Henüz bir kart seçilmedi.');
+  else game.items.forEach((card,i)=>{
+    const target=draft.game?.positions?.[i];
+    const label=game.type==='order' && target>=0 ? (target+1)+'. adım' : game.targets[target];
+    lines.push(card+' — '+(label||'Henüz yerleştirilmedi.'));
+  });
   lines.push('','Seçtiğim kanıtlar',...item.evidence.filter((_,i)=>draft['e'+i]).map(([name])=>name),'','Sınıflandırmalarım');
   item.sort.forEach(([prompt],i)=>lines.push(prompt+' — '+(item.labels[draft['sort'+i]]||'Henüz seçilmedi.')));
   lines.push('','Ürün ölçütleri',...lesson.criteria.map((text,i)=>(draft['c'+i]?'✓ ':'□ ')+text),'','Çıkış biletim');

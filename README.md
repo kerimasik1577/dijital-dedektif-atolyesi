@@ -72,3 +72,7 @@ python3 -m http.server 8000 --directory dist
 ```sh
 node --test tests/*.cjs
 ```
+
+### Haftanın oyunu
+
+36 haftanın her birinde konuya özel bir oyun bulunur. Öğrenci ilk adımdaki **Haftanın oyununa git** düğmesiyle oyunu açabilir. Eşleştirme, gruplama ve sıralamada kartı hedefe sürükleyebilir veya kartı seçip hedefe basabilir. Hata avında verilen kayıtlardan hatalı olanı bulur. Yanıt kontrolü her karar için bir gerekçe gösterir. Yıllık planda cihazda saklama açıksa oyun seçimleri de sonraki ziyarette geri gelir.

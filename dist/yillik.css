@@ -45,3 +45,16 @@
  .phase .case-text,.phase .evidence-grid article{border:1px solid #c3cbbc}
 }
 .robot-grid{display:grid;grid-template-columns:repeat(4,1fr);max-width:13rem;border:1px solid var(--forest);margin:.7rem 0}.robot-grid span{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);background:#f2f5e8;font-size:1.4rem}
+
+.game-board {margin:1.25rem 0;padding:clamp(.85rem,3vw,1.5rem);border:2px solid #48736a;border-radius:16px;background:#f2f8f4;color:#172d29}
+.game-board h3 {font-size:1.42rem;margin:.35rem 0}
+.game-bank,.game-zones {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.6rem;margin:.8rem 0}
+.game-zone {min-width:0;padding:.55rem;border:2px dashed #789b91;border-radius:12px;background:white;display:flex;flex-direction:column;gap:.45rem}
+.game-board .game-card,.game-board [data-target] {width:100%;min-height:46px;white-space:normal;overflow-wrap:anywhere;padding:.65rem .8rem;font:inherit;border-radius:8px;text-align:left;line-height:1.35;cursor:pointer}
+.game-board .game-card {border:1px solid #65877c;background:white;color:#173d31;box-shadow:0 2px 0 #c3d9ce}
+.game-board .game-card[draggable=true] {cursor:grab}
+.game-board .game-card[aria-pressed=true] {background:#244d40;color:white;outline:2px solid #246045}
+.game-board [data-target] {background:#e1eee6;border:0;color:#1b4835;font-weight:700}
+.game-board button:focus-visible {outline:3px solid #a44d00;outline-offset:2px}
+.game-review:empty,.game-bank:empty,.game-zones:empty {display:none}
+.game-review li {margin:.5rem 0}
